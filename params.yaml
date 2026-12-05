@@ -1,4 +1,9 @@
-# Paramètres du projet (certains ne sont pas encore lus par le code : à vous de le voir)
+# Paramètres du projet : tous lus par le code (src/*.py, run.sh)
+data:
+  releves: data/raw/releves.csv
+  # empreinte md5 de releves.csv : run.sh s'arrête si les données ont changé
+  md5: 085c66ad831a5ad760de91d04b73a920
+
 prepare:
   test_size: 0.2
   seed: 42
