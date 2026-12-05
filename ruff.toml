@@ -1,0 +1,9 @@
+# Configuration de ruff (linter Python) : bonus « ruff + pre-commit »
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I"]   # erreurs pycodestyle, pyflakes, avertissements, ordre des imports
+
+[lint.isort]
+known-first-party = ["app", "predict", "check_data", "quality_gate"]

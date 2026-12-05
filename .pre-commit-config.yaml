@@ -1,0 +1,6 @@
+# Lance ruff à chaque « git commit » (installer une fois : pre-commit install)
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
