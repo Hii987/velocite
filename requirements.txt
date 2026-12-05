@@ -1,8 +1,10 @@
-numpy
-pandas
-scikit-learn
-PyYAML
-fastapi
-uvicorn
-pytest
-httpx
+# Versions épinglées (==) : la même installation aujourd'hui et dans six mois (Python 3.12)
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+PyYAML==6.0.4
+fastapi==0.165.1
+pydantic==2.14.4
+uvicorn==0.55.0
+pytest==9.2.0
+httpx==0.29.0
