@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/Hii987/velocite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hii987/velocite/actions/workflows/ci.yml)
 
-TP maison du cours MLOps (aivancity, PGE3), **en binôme** : Hii987 et NOM_BINOME.
+TP maison du cours MLOps (aivancity, PGE3). Réalisé par **Hii987**, seul (effectif de la classe impair),
+avec l'aide de **Claude** (assistant IA d'Anthropic) en guise de binôme : code, relecture et fusion
+des pull requests, documentation.
 Le prototype d'un data scientist, qui « marchait sur son PC », devient un service
 **versionné, reproductible, testé, intégré en continu, conteneurisé et étiqueté**.
 
