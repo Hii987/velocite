@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.6
+      - run: ruff check .
+
+  test:
+    name: run.sh + pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: Chaîne complète (md5, prepare, train, evaluate, porte de qualité)
+        run: ./run.sh
+      - name: Les métriques sont celles versionnées (reproductibilité)
+        run: git diff --exit-code metrics.json
+      - name: Tests
+        run: pytest -v
+
+  docker:
+    name: Image Docker
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire et démarrer le service
+        run: docker compose up -d --build --wait
+      - name: Vérifier /health et /predict
+        run: |
+          curl -fsS http://localhost:8000/health
+          curl -fsS -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
+            -d '{"heure":22,"jour_semaine":"mardi","vacances_scolaires":0,"jour_ferie":0,"meteo":"pluie","temperature":9.5,"velos_dispo":3,"evenement_arena":"concert"}'
+      - if: always()
+        run: docker compose logs && docker compose down
