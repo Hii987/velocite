@@ -11,6 +11,9 @@ METEO = {"soleil": 0, "nuageux": 1, "pluie": 2}
 JOURS = {"lundi": 0, "mardi": 1, "mercredi": 2, "jeudi": 3, "vendredi": 4,
          "samedi": 5, "dimanche": 6}
 EVENEMENT = {"aucun": 0, "concert": 1, "spectacle": 2}
+# Colonnes utilisées par le modèle, dans l'ordre
+COLONNES = ["heure", "jour_semaine", "vacances_scolaires", "jour_ferie", "meteo",
+            "temperature", "velos_dispo", "evenement_arena"]
 
 
 def preparer(df, colonnes_modele):
@@ -23,7 +26,8 @@ def preparer(df, colonnes_modele):
 
 
 def charger_modele(chemin="models/model.pkl"):
-    return pickle.load(open(chemin, "rb"))
+    with open(chemin, "rb") as f:
+        return pickle.load(f)
 
 
 if __name__ == "__main__":
