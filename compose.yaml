@@ -3,7 +3,7 @@ services:
     image: velocite:${VERSION:-1.0.0}
     build: .
     ports:
-      - "8000:8000"
+      - "${PORT:-8000}:8000"     # port de la machine configurable : PORT=8001 docker compose up
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 10s
