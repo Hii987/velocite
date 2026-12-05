@@ -1,0 +1,18 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Artefacts produits par run.sh (régénérables)
+models/
+data/processed/
+
+# Système / éditeurs
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets éventuels
+.env
