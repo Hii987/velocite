@@ -34,16 +34,40 @@ def test_health(api):
 
 
 def test_predict(api):
-    # TODO : envoyer RELEVE à /predict (api.post(..., json=...)),
-    # vérifier le code 200 et que le risque est entre 0 et 1
-    pytest.skip("à compléter")
+    reponse = api.post("/predict", json=RELEVE)
+    assert reponse.status_code == 200
+    corps = reponse.json()
+    assert 0 <= corps["risque"] <= 1
+    assert corps["vide_dans_1h"] == (corps["risque"] >= 0.5)
+
+
+def test_sortie_de_concert_plus_risquee_qu_une_nuit_calme(api):
+    nuit = RELEVE | {"heure": 3, "evenement_arena": "aucun", "velos_dispo": 30}
+    assert api.post("/predict", json=RELEVE).json()["risque"] > \
+        api.post("/predict", json=nuit).json()["risque"]
 
 
 def test_refuse_une_meteo_inconnue(api):
-    # TODO : RELEVE avec "meteo": "neige" doit être refusé avec le code 422
-    # (avec le kit de départ, l'API répond 500 : c'est un défaut à corriger dans app/main.py)
-    pytest.skip("à compléter")
+    reponse = api.post("/predict", json=RELEVE | {"meteo": "neige"})
+    assert reponse.status_code == 422
 
 
-# TODO : d'autres cas invalides (heure 25, velos_dispo négatif, champ inconnu…).
-# Astuce : @pytest.mark.parametrize évite d'écrire un test par cas.
+@pytest.mark.parametrize("invalide", [
+    {"heure": 25},
+    {"heure": -1},
+    {"velos_dispo": -3},
+    {"velos_dispo": 36},
+    {"jour_semaine": "funday"},
+    {"evenement_arena": "match"},
+    {"vacances_scolaires": 2},
+    {"temperature": "chaud"},
+    {"champ_inconnu": 1},
+])
+def test_refuse_les_releves_invalides(api, invalide):
+    assert api.post("/predict", json=RELEVE | invalide).status_code == 422
+
+
+@pytest.mark.parametrize("champ", list(RELEVE))
+def test_refuse_un_champ_manquant(api, champ):
+    incomplet = {k: v for k, v in RELEVE.items() if k != champ}
+    assert api.post("/predict", json=incomplet).status_code == 422
