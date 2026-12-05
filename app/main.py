@@ -1,5 +1,6 @@
-"""API de prédiction VéloCité (version de départ)."""
+"""API de prédiction VéloCité."""
 import sys
+from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI
@@ -8,7 +9,9 @@ from pydantic import BaseModel
 sys.path.append("src")
 from predict import charger_modele, preparer  # noqa: E402
 
-app = FastAPI(title="VéloCité - station Accor Arena vide dans l'heure")
+VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
+
+app = FastAPI(title="VéloCité - station Accor Arena vide dans l'heure", version=VERSION)
 model = charger_modele("models/model.pkl")
 
 
@@ -25,7 +28,7 @@ class Releve(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "ok", "version": VERSION}
 
 
 @app.post("/predict")
