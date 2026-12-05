@@ -5,7 +5,8 @@ import pickle
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 
-model = pickle.load(open("models/model.pkl", "rb"))
+with open("models/model.pkl", "rb") as f:
+    model = pickle.load(f)
 test = pd.read_csv("data/processed/test.csv")
 X = test.drop(columns=["vide_dans_1h"])
 y = test["vide_dans_1h"]
@@ -17,5 +18,7 @@ metrics = {
     "f1": round(f1_score(y, pred), 4),
     "roc_auc": round(roc_auc_score(y, proba), 4),
 }
-json.dump(metrics, open("metrics.json", "w"), indent=2)
+with open("metrics.json", "w") as f:
+    json.dump(metrics, f, indent=2)
+    f.write("\n")
 print(metrics)
