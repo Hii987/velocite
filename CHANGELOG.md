@@ -2,6 +2,20 @@
 
 Toutes les versions de VéloCité. Métriques sur le même jeu de test (20 %, stratifié, graine 42).
 
+## [1.1.0] - 2026-12-06
+
+### Modifié
+- Modèle : `max_depth` passe de 8 à 4 (arbres moins profonds, un seul réglage changé).
+
+### Métriques avant / après
+| Version | Réglage | Accuracy | F1 | ROC AUC |
+|---|---|---|---|---|
+| 1.0.0 (avant) | `max_depth: 8` | 0.7807 | 0.5874 | 0.8588 |
+| 1.1.0 (après) | `max_depth: 4` | 0.7658 | 0.5882 | 0.8628 |
+| écart | | −0.0149 | +0.0008 | +0.0040 |
+
+La porte de qualité accepte la 1.1.0 (ROC AUC 0.8628 ≥ 0.80, F1 0.5882 ≥ 0.50).
+
 ## [1.0.0] - 2026-12-05
 
 Première version « service » du prototype.

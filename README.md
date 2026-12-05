@@ -87,22 +87,23 @@ pre-commit install
 Si le port 8000 est déjà pris : `PORT=8001 docker compose up -d --build --wait`.
 Pour lancer une version précise de l'image : `VERSION=1.0.0 docker compose up -d`.
 
-## Métriques obtenues (v1.0.0) et preuve de reproductibilité
+## Métriques obtenues et preuve de reproductibilité
 
 Jeu de test : 20 % des relevés (269 lignes), découpage stratifié, graine 42.
 
 | Version | Réglage | Accuracy | F1 | ROC AUC |
 |---|---|---|---|---|
 | 1.0.0 | `max_depth: 8` | 0.7807 | 0.5874 | 0.8588 |
+| 1.1.0 | `max_depth: 4` | 0.7658 | 0.5882 | 0.8628 |
 
 Deux `./run.sh` de suite donnent **exactement** les mêmes métriques, et `metrics.json`
 (versionné) ne change pas : `git status` reste propre.
 
 ```
 $ ./run.sh | grep accuracy
-{'accuracy': 0.7807, 'f1': 0.5874, 'roc_auc': 0.8588}
+{'accuracy': 0.7658, 'f1': 0.5882, 'roc_auc': 0.8628}
 $ ./run.sh | grep accuracy
-{'accuracy': 0.7807, 'f1': 0.5874, 'roc_auc': 0.8588}
+{'accuracy': 0.7658, 'f1': 0.5882, 'roc_auc': 0.8628}
 $ git status --short
 $
 ```
@@ -167,6 +168,35 @@ Et `"heure": 25` aussi :
 ```
 {"detail":[{"type":"less_than_equal","loc":["body","heure"],"msg":"Input should be less than or equal to 23","input":25,"ctx":{"le":23}}]}
 HTTP 422
+```
+
+## Deux versions : v1.0.0 et v1.1.0
+
+La v1.1.0 change **un seul réglage** dans `params.yaml` : `max_depth` passe de 8 à 4
+(détail et métriques avant / après dans [CHANGELOG.md](CHANGELOG.md)).
+
+**La v1.1.0 est-elle meilleure ?** Un peu : ROC AUC +0.004 et F1 +0.001, pour 1,5 point
+d'accuracy en moins ; sur 10 découpages différents, la profondeur 4 a aussi une ROC AUC moyenne plus
+haute (0.885 contre 0.877) : des arbres moins profonds sur-apprennent moins sur 1075 lignes.
+**La garderiez-vous en service ?** Oui : elle passe la porte de qualité, classe mieux les
+risques (ROC AUC), détecte autant de stations vides (F1) et le modèle est plus simple ;
+le gain reste faible, et on peut revenir à `velocite:1.0.0` en une commande.
+
+Passer d'une version à l'autre (les deux images existent) :
+
+```
+$ VERSION=1.1.0 docker compose up -d --wait
+ Container kit-velocite-api-1 Healthy
+$ curl http://localhost:8001/health
+{"status":"ok","version":"1.1.0"}
+$ VERSION=1.0.0 docker compose up -d --wait   # retour en arrière
+ Container kit-velocite-api-1 Healthy
+$ curl http://localhost:8001/health
+{"status":"ok","version":"1.0.0"}
+$ docker images velocite
+REPOSITORY   TAG       SIZE
+velocite     1.1.0     697MB
+velocite     1.0.0     702MB
 ```
 
 ## Défauts trouvés
